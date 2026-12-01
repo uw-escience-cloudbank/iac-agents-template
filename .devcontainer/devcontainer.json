@@ -22,5 +22,11 @@
   },
   "containerEnv": {
     "PULUMI_SKIP_UPDATE_CHECK": "true"
+  },
+  // No "install the recommended extension" prompts (e.g. Python) during the demo.
+  "customizations": {
+    "vscode": {
+      "settings": { "extensions.ignoreRecommendations": true }
+    }
   }
 }

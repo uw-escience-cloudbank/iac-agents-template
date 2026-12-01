@@ -84,13 +84,17 @@ A secret is normally a bad place for a cloud credential, because it lasts until 
 On your repo's GitHub page, click **Code → Codespaces → Create codespace on main**. Or, from your laptop:
 
 ```bash
-gh codespace create -R "$REPO" -b main   # prints the codespace's name
-gh codespace code --web                  # open it in VS Code in the browser (pick it if asked)
+CS=$(gh codespace create -R "$REPO" -b main -m basicLinux32gb)   # smallest machine: 2 cores, 8 GB RAM
+gh codespace code --web -c "$CS"                                 # open it in VS Code in the browser
 ```
 
 The first start takes a few minutes while it installs pixi, Pulumi and gitleaks and creates a throwaway SSH key.
 
-In the Codespace terminal, set your name as the `owner` label: uncomment the `owner` line in [Pulumi.gcp.yaml](Pulumi.gcp.yaml), then commit and push. Then check the token works:
+> [!IMPORTANT]
+>
+> **From here on, work in the Codespace terminal, not your laptop's.** First set your name as the `owner` label: uncomment the `owner` line in [Pulumi.gcp.yaml](Pulumi.gcp.yaml), then commit and push.
+
+Then check the token works:
 
 ```bash
 pixi run preview   # should show an empty stack: "1 to create" (the stack itself)
@@ -111,22 +115,42 @@ What should happen, because of CLAUDE.md:
 3. You approve, and it runs `pixi run up --yes` (about a minute). Without `--yes`, `up` asks you to confirm.
 4. `pixi run ssh` logs you in to the VM from the Codespace.
 
-The resources are labeled `deployed-by=claude-code`. Because the agent runs as `iac-agent`, Cloud Audit Logs also record its API calls under that account, separately from yours.
+To confirm you're on a GCP VM, run this on the VM. It asks Google's metadata server for the VM's name, zone and machine type:
+
+```bash
+for k in name zone machine-type; do echo "$k: $(curl -s -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/$k | sed 's|.*/||')"; done
+```
+
+The resources are labeled `deployed-by=claude-code`. Labels aren't visible from inside the VM, so check them on your laptop:
+
+```bash
+gcloud compute instances list --filter="labels.deployed-by=claude-code" --format="table(name,zone.basename(),labels)"
+```
+
+Because the agent runs as `iac-agent`, Cloud Audit Logs also record its API calls under that account, separately from yours.
 
 **Try it before peeking:** a completed run lives in a separate repo, [iac-agents-reference](https://github.com/uw-escience-cloudbank/iac-agents-reference). Its last commit is exactly what the agent added to this template.
 
 **Token expired?** After an hour, Pulumi calls fail with an authentication error. On your laptop, run the `pixi run token | gh secret set ...` line from step 3 again, then stop and restart the Codespace (secrets are read only when it starts).
 
+**SSH stopped working after a restart?** The Codespace's public IP can change when it restarts, and the firewall still allows only the old one. Ask the agent to update the firewall rule to your new IP and deploy again.
+
 ### 6. Clean up
 
-A VM costs money every hour it runs.
+A VM costs money every hour it runs. In the Codespace:
 
 ```bash
-pixi run destroy                                   # Codespace: delete everything in the stack
-gh secret delete GOOGLE_OAUTH_ACCESS_TOKEN --user  # laptop: remove the (expired) token secret
+pixi run destroy                                      # delete everything in the stack
+pixi run pulumi stack rm gcp --yes --preserve-config  # remove the empty stack and its history
 ```
 
-Then delete the Codespace from [github.com/codespaces](https://github.com/codespaces). Your work is safe in your repo, and the Pulumi state stays in the bucket.
+Skip the `stack rm` line if you want to keep the deployment history (`pixi run pulumi stack history`). Commit and push anything you want to keep, then on your laptop:
+
+```bash
+gh secret delete GOOGLE_OAUTH_ACCESS_TOKEN --user  # the (expired) token
+gh secret delete GOOGLE_PROJECT --user
+gh codespace delete                                # pick this demo's codespace
+```
 
 ## What the sandbox protects
 
@@ -158,5 +182,6 @@ So give the agent **only short-lived credentials**, pass them through environmen
 
 ## Going further
 
+- **SSH from your laptop instead:** the agent can't see your laptop's key or IP from inside the Codespace, so put both in the prompt: the output of `cat ~/.ssh/id_ed25519.pub` and of `curl -s ifconfig.me` (as a `/32`), both run on your laptop. Neither is a secret. Your laptop key then gets access to the VM, and the agent can no longer log in to check its work.
 - **Real secrets:** add a [Cloud KMS](https://cloud.google.com/kms/docs) secrets provider (`pulumi stack change-secrets-provider gcpkms://...`), so `--secret` values are encrypted with a key that only IAM-approved identities can use. [Pulumi Cloud](https://www.pulumi.com/product/pulumi-cloud/) (free for individuals) is the hosted alternative for both state and secrets.
 - **A local emulator:** there's none for Compute Engine, so `preview` is the safe step here. On AWS, emulators such as [Floci](https://hub.docker.com/r/floci/floci) or [LocalStack](https://www.localstack.cloud) let an agent iterate offline before touching a real account. They don't enforce IAM, so they aren't a security boundary.
