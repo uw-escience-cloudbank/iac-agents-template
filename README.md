@@ -34,7 +34,7 @@ docs/                # extra guides (e.g. running the sandbox locally)
 
 ## Prerequisites
 
-- A Google Cloud project you're an admin of, with billing enabled
+- A Google Cloud project you're an admin of, with billing enabled. A dedicated one for this demo is best: deleting it cleans everything up.
 - A GitHub account with Codespaces (personal accounts get a free monthly allowance)
 - On your laptop:
   - [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), logged in: `gcloud auth login --update-adc && gcloud config set project <your-project>`
