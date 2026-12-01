@@ -105,6 +105,10 @@ If it says `getAccessToken denied`, IAM is still propagating: wait a minute and 
 
 ### 5. Run the agent
 
+> [!IMPORTANT]
+>
+> When VS Code and Claude Code ask whether you trust this folder, choose **Yes** both times. Otherwise Claude doesn't load CLAUDE.md and works without its rules. To check, ask Claude "What rules does CLAUDE.md give you?" before pasting the prompt.
+
 Run `claude`, log in through the browser link it prints, and paste the prompt:
 
 > Deploy one small Debian VM that I can SSH into with my key at `~/.ssh/id_ed25519.pub`, reachable only from my current public IP. Export the full ssh command as a stack output named `ssh`.
