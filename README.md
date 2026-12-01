@@ -71,11 +71,12 @@ This enables the APIs, creates the `iac-agent` custom role and service account, 
 Store a 1-hour `iac-agent` token and your project ID as Codespaces secrets that only your new repo can use. The token goes straight from gcloud to GitHub, so it never reaches your clipboard, terminal or shell history:
 
 ```bash
-gh auth refresh -h github.com -s codespace   # once: lets gh manage Codespaces secrets
 REPO=$(gh repo view --json nameWithOwner -q .nameWithOwner)
 pixi run token            | gh secret set GOOGLE_OAUTH_ACCESS_TOKEN --user --repos "$REPO"
 gcloud config get project | gh secret set GOOGLE_PROJECT            --user --repos "$REPO"
 ```
+
+If `gh secret set` fails with a permissions error, run `gh auth refresh -h github.com -s codespace` to let gh manage Codespaces secrets, then try again.
 
 A secret is normally a bad place for a cloud credential, because it lasts until you delete it. This one is dead within the hour, which is the point.
 
