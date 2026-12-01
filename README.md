@@ -1,6 +1,12 @@
 # Infrastructure-as-Code with Agents (template)
 
+> [!NOTE]
+>
 > This demo is part of a [CloudBank](https://www.cloudbank.org/news/cloud-clinic-tomorrow-infrastructure-code-agents) Cloud Clinic webinar on December 1, 2026, without plans for long-term maintenance and review, so use it at your own discretion.
+
+> [!WARNING]
+>
+> The walkthrough takes about 15 minutes: you run a short sequence of commands and prompts, and the agent launches one billable cloud VM (about $0.015 an hour, so well under $0.01 for the demo, or about $11 a month if you forget to destroy it).
 
 A starting point for letting a coding agent (Claude Code) write and deploy cloud infrastructure with [Pulumi](https://www.pulumi.com) in Python, on Google Cloud with guardrails:
 
