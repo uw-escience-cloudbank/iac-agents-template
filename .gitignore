@@ -1,0 +1,14 @@
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+# pulumi / python
+.pulumi-state/
+__pycache__/
+*.pyc
+# credentials must never be committed (belt and braces; the pre-commit hook scans too)
+.env
+.env.*
+*.pem
+*-key.json
+*credentials*.json
+application_default_credentials.json

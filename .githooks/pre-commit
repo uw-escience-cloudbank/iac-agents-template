@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Block commits that contain secrets. Enable once per clone: git config core.hooksPath .githooks
+# (the devcontainer does this for you). Requires gitleaks (brew install gitleaks).
+set -euo pipefail
+command -v gitleaks >/dev/null || { echo 'pre-commit: gitleaks not found. Install it: brew install gitleaks' >&2; exit 1; }
+exec gitleaks git --pre-commit --staged --redact --no-banner .

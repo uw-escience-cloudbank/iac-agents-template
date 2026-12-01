@@ -1,0 +1,4 @@
+name: iac-agents-demo
+description: Infrastructure written by a coding agent, under the rules in CLAUDE.md.
+runtime: python   # uses the python on PATH -> run via `pixi run` (see pixi.toml)
+# State backend: a GCS bucket, set by PULUMI_BACKEND_URL in env.sh.

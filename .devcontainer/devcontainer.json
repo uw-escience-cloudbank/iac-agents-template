@@ -1,0 +1,26 @@
+// Sandbox for running the agent (Claude Code) and Pulumi. Works locally (Docker / VS Code Dev
+// Containers) and in GitHub Codespaces. The point: the agent only sees what you put in here.
+// No cloud credentials are baked in or mounted. You pass in a 1-hour token for the iac-agent
+// service account (see the README walkthrough, or docs/local-devcontainer.md when running locally).
+{
+  "name": "iac-agents-demo sandbox",
+  "image": "mcr.microsoft.com/devcontainers/base:1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // Keep the container's Linux pixi env out of the bind-mounted repo (the host has its own).
+  "mounts": [
+    "source=iac-agents-demo-pixi-${devcontainerId},target=${containerWorkspaceFolder}/.pixi,type=volume"
+  ],
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteEnv": {
+    "PATH": "/home/vscode/.pulumi/bin:/home/vscode/.pixi/bin:${containerEnv:PATH}",
+    // VS Code forwards your laptop's ssh-agent into dev containers by default. Blank it so the
+    // agent can't push to GitHub or SSH anywhere as you.
+    "SSH_AUTH_SOCK": ""
+  },
+  "containerEnv": {
+    "PULUMI_SKIP_UPDATE_CHECK": "true"
+  }
+}

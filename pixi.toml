@@ -1,0 +1,41 @@
+[workspace]
+channels = ['conda-forge']
+name = "iac-agents-demo"
+platforms = ['osx-arm64', 'linux-64', 'linux-aarch64']  # Mac, Codespaces, devcontainer on Apple silicon
+version = "0.1.0"
+
+[activation]
+scripts = ["env.sh"]  # project, state bucket and identity (see the comments in env.sh)
+
+[dependencies]
+python = "3.15.*"
+pip = ">=26.2.2,<27"
+mdformat = "1.0.*"
+
+[pypi-dependencies]
+pulumi = ">=3.0,<4"
+pulumi-gcp = ">=10.5.0, <11"
+
+# `pixi task list` shows these. Extra arguments are passed on, e.g. `pixi run up --yes`.
+[tasks]
+preview = { cmd = "pulumi preview --stack gcp", depends-on = ["_stack"], description = "Show the plan (creates nothing)" }
+up = { cmd = "pulumi up --stack gcp", depends-on = ["_stack"], description = "Deploy (asks for confirmation)" }
+destroy = { cmd = "pulumi destroy --stack gcp", depends-on = ["_stack"], description = "Delete everything in the stack" }
+ssh = { cmd = "$(pulumi stack output ssh --stack gcp) -o StrictHostKeyChecking=accept-new", description = "Log in to the VM" }
+token = { cmd = "gcloud auth print-access-token --impersonate-service-account $IAC_AGENT", depends-on = ["_project"], description = "Print a 1-hour iac-agent token (humans only)" }
+fmt = { cmd = "mdformat --wrap no --number README.md CLAUDE.md docs", description = "Format Markdown (one paragraph per line)" }
+scan = { cmd = "gitleaks git --log-opts=--all --redact --no-banner .", description = "Scan the whole git history for secrets" }
+
+# One-time setup by a human project admin (never the agent). The steps form a graph:
+# the bindings wait for the role, service account and bucket they refer to.
+setup = { cmd = "echo 'Done. IAM takes up to a minute to propagate before pixi run preview works.'", depends-on = ["_bind-role", "_bind-token", "_bind-bucket"], description = "One-time project setup (admin)" }
+_apis = { cmd = "gcloud services enable compute.googleapis.com cloudbilling.googleapis.com --project $GOOGLE_PROJECT", depends-on = ["_project"] }
+_role = { cmd = "gcloud iam roles create iacAgent --project $GOOGLE_PROJECT --file iam/agent-role.yaml", depends-on = ["_apis"] }
+_sa = { cmd = "gcloud iam service-accounts create iac-agent --project $GOOGLE_PROJECT --display-name 'IaC agent (iac-agents-demo)'", depends-on = ["_apis"] }
+_bucket = { cmd = "gcloud storage buckets create $PULUMI_BACKEND_URL --project $GOOGLE_PROJECT --location us-west1 --uniform-bucket-level-access --public-access-prevention", depends-on = ["_project"] }
+_bind-role = { cmd = "gcloud projects add-iam-policy-binding $GOOGLE_PROJECT --member serviceAccount:$IAC_AGENT --role projects/$GOOGLE_PROJECT/roles/iacAgent --condition=None", depends-on = ["_role", "_sa"] }
+_bind-token = { cmd = "gcloud iam service-accounts add-iam-policy-binding $IAC_AGENT --project $GOOGLE_PROJECT --member user:$(gcloud config get account) --role roles/iam.serviceAccountTokenCreator", depends-on = ["_sa"] }
+_bind-bucket = { cmd = "gcloud storage buckets add-iam-policy-binding $PULUMI_BACKEND_URL --member serviceAccount:$IAC_AGENT --role roles/storage.objectUser", depends-on = ["_bucket", "_sa"] }
+
+_project = { cmd = "test -n \"$GOOGLE_PROJECT\" || (echo 'No GCP project: run gcloud config set project ... or export GOOGLE_PROJECT' && exit 1)" }
+_stack = { cmd = "pulumi stack select --create gcp", depends-on = ["_project"] }

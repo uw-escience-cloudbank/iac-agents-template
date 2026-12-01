@@ -1,0 +1,10 @@
+# The GCP project isn't set here: env.sh uses your `gcloud config get project` as
+# GOOGLE_PROJECT. Every API call runs as the iac-agent service account (see env.sh).
+# Pulumi adds an `encryptionsalt:` line on first use. It isn't a secret; commit it.
+config:
+  gcp:region: us-west1
+  gcp:zone: us-west1-b
+  # Set this to your name (lowercase) and commit it. Otherwise the owner label defaults to your
+  # local username, which differs between your laptop and a sandbox (e.g. `vscode`).
+  # iac-agents-demo:owner: your-name
+encryptionsalt: v1:EQA9e/Covo0=:v1:Cp95Mcyu2U+QrzZJ:4dA2d4uqQQWgtAM8lQixy1ft37hIgA==

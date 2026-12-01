@@ -1,0 +1,43 @@
+# Custom role for the iac-agent service account. Only what this demo needs:
+# one network + subnet, one firewall rule, one VM with a boot disk. No IAM, no other services.
+title: IaC agent (iac-agents-demo)
+description: Least-privilege role for an AI agent running Pulumi for the iac-agents-demo VM.
+stage: GA
+includedPermissions:
+  # VM + boot disk
+  - compute.instances.create
+  - compute.instances.delete
+  - compute.instances.get
+  - compute.instances.list
+  - compute.instances.setLabels
+  - compute.instances.setMetadata
+  - compute.instances.setTags
+  - compute.disks.create
+  - compute.disks.get
+  - compute.disks.setLabels
+  - compute.images.get
+  - compute.images.getFromFamily
+  - compute.images.useReadOnly
+  - compute.machineTypes.get
+  # network, subnet, firewall
+  - compute.networks.create
+  - compute.networks.delete
+  - compute.networks.get
+  - compute.networks.updatePolicy
+  - compute.subnetworks.create
+  - compute.subnetworks.delete
+  - compute.subnetworks.get
+  - compute.subnetworks.use
+  - compute.subnetworks.useExternalIp
+  - compute.firewalls.create
+  - compute.firewalls.delete
+  - compute.firewalls.get
+  - compute.firewalls.update
+  # waiting on async operations, reading location info
+  - compute.globalOperations.get
+  - compute.regionOperations.get
+  - compute.zoneOperations.get
+  - compute.regions.get
+  - compute.regions.list   # the Pulumi provider lists regions at startup
+  - compute.zones.get
+  - compute.projects.get
