@@ -41,11 +41,14 @@ Your laptop is only used to set up the project and to hand the sandbox a short-l
 
 ### 1. Create your repository (laptop)
 
-On this repo's GitHub page, click **Use this template → Create a new repository**. It can be public, since nothing secret belongs in it. Then clone it:
+Create your own copy of this template and clone it. It can be public, since nothing secret belongs in it:
 
 ```bash
-gh repo clone <you>/<your-repo> && cd <your-repo>
+gh repo create my-iac-demo --template uw-escience-cloudbank/iac-agents-template --public --clone
+cd my-iac-demo
 ```
+
+(Same as **Use this template → Create a new repository** on GitHub, then cloning.)
 
 ### 2. Set up the Google Cloud project (laptop, once per project)
 
@@ -72,7 +75,14 @@ A secret is normally a bad place for a cloud credential, because it lasts until 
 
 ### 4. Open the Codespace
 
-On your repo's GitHub page, click **Code → Codespaces → Create codespace on main**. The first start takes a few minutes while it installs pixi, Pulumi and gitleaks and creates a throwaway SSH key.
+On your repo's GitHub page, click **Code → Codespaces → Create codespace on main**. Or, from your laptop:
+
+```bash
+gh codespace create -R "$REPO" -b main   # prints the codespace's name
+gh codespace code --web                  # open it in VS Code in the browser (pick it if asked)
+```
+
+The first start takes a few minutes while it installs pixi, Pulumi and gitleaks and creates a throwaway SSH key.
 
 In the Codespace terminal, set your name as the `owner` label: uncomment the `owner` line in [Pulumi.gcp.yaml](Pulumi.gcp.yaml), then commit and push. Then check the token works:
 
